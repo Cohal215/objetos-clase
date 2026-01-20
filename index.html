@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="#">
+    <title>Práctica de Objetos JS</title>
+    <link rel="stylesheet" href="objetos.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Gestión de datos usando objetos</h1>
+        <p class="enunciado">El ejercicio consiste en una aplicación que gestione un sistema de reparto de paquetes con las siguientes características:</p>
+        <ul>
+            <li>Un objeto repartidor</li>
+            <li>Un objeto paquete</li>
+            <li>Interfaz para crear repartidores</li>
+            <li>Los repartidores se almacenan en un array</li>
+            <li>Interfaz para crear paquetes</li>
+            <li>El repartidor de cada paquete creado se selecciona desde un elemento select</li>
+            <li>Cada objeto paquete se guarda en un objeto principal llamado reparto</li>
+            <li>Representación visual de cada paquete creado con su información</li>
+        </ul>
+        <div class="cont-form">
+            <div class="formularios">
+                <h3>Repartidor</h3>
+                <form>
+                    <div>
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre">
+                    </div>
+                    <div>
+                        <label for="vehiculo">Vehiculo</label>
+                        <input type="text" id="vehiculo">
+                    </div>
+                    <div>
+                        <label for="experiencia">Experiencia</label>
+                        <input type="number" id="experiencia" min="0" max="40" value="0">
+                    </div>
+                </form>
+                <button id="btn_rep">Añadir</button>
+            </div>
+            <div class="formularios">
+                <h3>Paquete</h3>
+                <form>
+                    <div>
+                        <label for="ancho">Ancho</label>
+                        <input type="number" id="ancho" step="50" min="100" max="400" value="200">
+                        <label for="largo">Largo</label>
+                        <input type="number" id="largo" step="50" min="100" max="200" value="100">
+                        <label for="alto">Alto</label>
+                        <input type="number" id="alto" step="50" min="100" max="250" value="200">
+                    </div>
+                    <div>
+                        <label for="color">Color</label>
+                        <input type="color" name="color" id="color" value="#896c58">
+                        <label for="destino">Destino</label>
+                        <select name="destino" id="destino">
+                            <option value="Nacional">Nacional</option>
+                            <option value="Inter">Inter</option>
+                            <option value="Local">Local</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="repartidor">Repartidor</label>
+                        <select name="repartidor" id="repartidor"></select>
+                    </div>
+                </form>
+                <button id="btn_paq">Añadir</button>
+            </div>
+        </div>
+        <div class="cont-form">
+            <div class="cont-tabla">
+                <h3 class="tit-rep">Repartidores</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Vehiculo</th>
+                            <th>Experiencia</th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <button id="btn_del_storage">Eliminar Storage</button>
+            </div>
+            <div class="cont-repa">
+                <h3 class="tit-rep">Repartos</h3>
+                <section id="cajas"></section>
+            </div>
+        </div>
+    </div>
+    <div class="popup-editar" id="popup_edit_array">
+        <div class="editar formularios">
+            <h3>Editar Repartidor</h3>
+            <form>
+                <div>
+                    <label for="ed_nombre">Nombre</label>
+                    <input type="text" id="ed_nombre">
+                </div>
+                <div>
+                    <label for="ed_vehiculo">Vehiculo</label>
+                    <input type="text" id="ed_vehiculo">
+                </div>
+                <div>
+                    <label for="ed_experiencia">Experiencia</label>
+                    <input type="number" id="ed_experiencia" min="0" max="40">
+                </div>
+            </form>
+            <button id="btn_conf_array">Actualizar</button>
+        </div>
+    </div>
+    <div class="popup-editar" id="popup_editar">
+        <div class="editar formularios">
+            <h3>Editar Paquete</h3>
+            <form>
+                <div>
+                    <label for="ed_ancho">Ancho</label>
+                    <input type="number" id="ed_ancho" step="50" min="100" max="400">
+                    <label for="ed_largo">Largo</label>
+                    <input type="number" id="ed_largo" step="50" min="100" max="200">
+                    <label for="ed_alto">Alto</label>
+                    <input type="number" id="ed_alto" step="50" min="100" max="250">
+                </div>
+                <div>
+                    <label for="ed_color">Color</label>
+                    <input type="color" name="ed_color" id="ed_color" value="#ffffff">
+                    <label for="ed_destino">Destino</label>
+                    <select name="ed_destino" id="ed_destino">
+                        <option value="Nacional">Nacional</option>
+                        <option value="Inter">Inter</option>
+                        <option value="Local">Local</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="ed_repartidor">Repartidor</label>
+                    <select name="ed_repartidor" id="ed_repartidor"></select>
+                </div>
+            </form>
+            <button id="btn_conf_edit">Actualizar</button>
+        </div>
+    </div>
+    <div id="mensajes"></div>
+    <script src="biblioteca.js"></script>
+    <script>
+        // REPARTIDOR
+        const in_nombre = document.getElementById('nombre');
+        const in_vehiculo = document.getElementById('vehiculo');
+        const in_experiencia = document.getElementById('experiencia');
+        let repartidores = [];
+        // EDITAR REPARTIDOR
+        const ed_nombre = document.getElementById('ed_nombre');
+        const ed_vehiculo = document.getElementById('ed_vehiculo');
+        const ed_experiencia = document.getElementById('ed_experiencia');
+        // PAQUETE
+        const in_ancho = document.getElementById('ancho');
+        const in_largo = document.getElementById('largo');
+        const in_alto = document.getElementById('alto');
+        const in_color = document.getElementById('color');
+        const in_destino = document.getElementById('destino');
+        const in_repartidor = document.getElementById('repartidor');
+        let paquetes = {};
+        let id_paquete = 0;
+        let identificadores = [];
+        // EDITAR PAQUETE
+        const ed_ancho = document.getElementById('ed_ancho');
+        const ed_largo = document.getElementById('ed_largo');
+        const ed_alto = document.getElementById('ed_alto');
+        const ed_color = document.getElementById('ed_color');
+        const ed_destino = document.getElementById('ed_destino');
+        const ed_repartidor = document.getElementById('ed_repartidor');
+        
+        // CREAR REPARTIDOR
+        function Repartidor(nombre,vehiculo,experiencia) {
+            this.nombre = nombre;
+            this.vehiculo = vehiculo;
+            this.experiencia = experiencia + ' años';
+        }
+        function creaRepartidor() {
+            let nombre_val = validaTxt(in_nombre.value);
+            let vehiculo_val = validaTxt(in_vehiculo.value);
+            if (in_experiencia.value >= 0 && in_experiencia.value <= 40) {
+                let exp_val = in_experiencia.value;
+                if (nombre_val && vehiculo_val) {
+                    let nuevo_repartidor = new Repartidor(nombre_val, vehiculo_val, in_experiencia.value);
+                    repartidores.push(nuevo_repartidor);
+                    creaOption();
+                    creaTabla();
+                    guardaLocalRep();
+                    in_nombre.value = '';
+                    in_vehiculo.value = '';
+                    in_experiencia.value = 0;
+                    in_nombre.focus();
+                    muestraMensaje('Repartidor creado', 'verde');
+                } else {
+                    in_nombre.focus();
+                    muestraMensaje('Dato no válido', 'rojo');
+                }
+            } else {
+                in_experiencia.focus();
+                muestraMensaje('Dato no válido', 'rojo');
+            }
+        }
+        function creaOption() {
+            in_repartidor.innerHTML = '';
+            for (let i = 0; i < repartidores.length; i++) {
+                let rep = repartidores[i];
+                let opcion = creaNodo('option', '', rep.nombre);
+                opcion.value = i;
+                in_repartidor.append(opcion);
+            }
+        }
+        function creaTabla() {
+            document.querySelector('tbody').innerHTML = '';
+            let id = 0;
+            for (const rep of repartidores) {
+                let tr = document.createElement('tr');
+                for (const key in rep) {
+                    if (!Object.hasOwn(rep, key)) continue;
+                    let td = creaNodo('td', '', rep[key]);
+                    tr.append(td);
+                }
+                let btn_edit_tabla = creaNodo('td', 'btn-edit-t', '');
+                btn_edit_tabla.innerHTML = '&#128393;';
+                btn_edit_tabla.dataset.id = id;
+                btn_edit_tabla.onclick = function () {editArray(rep, btn_edit_tabla.dataset.id)};
+                let btn_del_tabla = creaNodo('td', 'btn-del-t', '');
+                btn_del_tabla.innerHTML = '&#10008;';
+                btn_del_tabla.dataset.id = id;
+                btn_del_tabla.onclick = function () {delArray(btn_del_tabla.dataset.id)};
+                tr.append(btn_edit_tabla, btn_del_tabla);
+                document.querySelector('tbody').append(tr);
+                id++;
+            }
+        }
+        
+        // CREAR PAQUETE
+        function Paquete(ancho,largo,alto,color,destino,repartidor) {
+            this.ancho = ancho;
+            this.largo = largo;
+            this.alto = alto;
+            this.color = color;
+            this.destino = destino;
+            this.repartidor = repartidor;
+        }
+        function creaPaquete() {
+            if (in_repartidor.value == '') {
+                in_nombre.focus();
+                return;
+            }
+            let info_rep = repartidores[in_repartidor.value];
+            let largo = limitaNumero(in_largo.value, 100, 200);
+            let ancho = limitaNumero(in_ancho.value, 100, 400);
+            let alto = limitaNumero(in_alto.value, 100, 250);
+            let reparto = new Paquete(ancho, largo, alto, in_color.value, in_destino.value, info_rep);
+            dibujaPaquete(info_rep, reparto);
+            guardaLocalPaq();
+            in_nombre.focus();
+            muestraMensaje('Paquete creado', 'verde');
+        }
+        function dibujaPaquete(info_rep, reparto) {
+            let id = id_paquete++;
+            paquetes[id] = reparto;
+            let popup = document.createElement('div');
+            popup.className = 'popup';
+            popup.dataset.id = id;
+            actualizaPopup(popup, info_rep, reparto)
+            let cont_caja = document.createElement('article');
+            document.getElementById('cajas').append(cont_caja);
+            let flecha = creaNodo('span', 'flecha', '');
+            flecha.innerHTML = `&#11165; MAS INFO`;
+            draw(reparto.largo, reparto.ancho, reparto.alto, reparto.color, cont_caja);
+            cont_caja.append(popup, creaNodo('h4', 'tit-paq', `Paquete Nº ${creaId()}`), flecha);
+        }
+        function actualizaPopup(popup, info_rep, reparto) {
+            let p_destino = creaNodo('h3', '', `DESTINO: ${reparto.destino}`);
+            popup.append(p_destino);
+            for (const key in info_rep) {
+                if (!Object.hasOwn(info_rep, key)) continue;
+                    const element = info_rep[key];
+                    let parrafo = document.createElement('p')
+                    parrafo.innerHTML = key.toUpperCase() + ': ' + element;
+                    popup.append(parrafo);
+            }
+            popup.style.backgroundColor = reparto.color;
+            creaBotones(popup);
+        }
+        function creaId() {
+            let id_caja
+            do {
+                id_caja = aleatorioEntre(1, 10000)
+                identificadores.push(id_caja)
+            } while (identificadores.indexOf(id_caja) === -1)
+            return id_caja
+        }
+        function leeAltura() {
+            let altura = document.documentElement.offsetHeight;
+            document.getElementById('popup_edit_array').style.height = altura + 'px';
+            document.getElementById('popup_editar').style.height = altura + 'px';
+        }
+
+        // BOTONES
+        function creaBotones(popup) {
+            let id = popup.dataset.id;
+            let btn_edit = creaNodo('button', 'btn-cajas', '');
+            btn_edit.innerHTML = '&#128393;';
+            btn_edit.onclick = function () {editReparto(popup, id)};
+            let btn_del = creaNodo('button', 'btn-cajas', '');
+            btn_del.innerHTML = '&#10008;';
+            btn_del.style.backgroundColor = 'red'
+            btn_del.onclick = function () {delReparto(popup, id)};
+            popup.append(btn_edit, btn_del);
+        }
+        function editReparto(popup, id) {
+            leeAltura();
+            document.getElementById('popup_editar').style.display = 'flex';
+            let info = paquetes[id];
+            ed_ancho.value = info.ancho;
+            ed_largo.value = info.largo;
+            ed_alto.value = info.alto;
+            ed_color.value = info.color;
+            ed_destino.value = info.destino;
+            ed_repartidor.innerHTML = '';
+            for (let i = 0; i < repartidores.length; i++) {
+                let rep = repartidores[i];
+                let opcion = creaNodo('option', '', rep.nombre);
+                opcion.value = i;
+                ed_repartidor.appendChild(opcion);
+                if (rep.nombre == info.repartidor.nombre) {
+                    opcion.setAttribute('selected', true);
+                }
+            }
+            document.getElementById('btn_conf_edit').onclick = function () {actualizaReparto(popup, info)};
+        }
+        function actualizaReparto(popup, info) {
+            info.largo = limitaNumero(ed_largo.value, 100, 200);
+            info.ancho = limitaNumero(ed_ancho.value, 100, 400);
+            info.alto = limitaNumero(ed_alto.value, 100, 250);
+            info.color = ed_color.value;
+            info.destino = ed_destino.value;
+            info.repartidor = repartidores[ed_repartidor.value];
+            popup.innerHTML = '';
+            actualizaPopup(popup, info.repartidor, info);
+            let cont_caja = popup.parentElement;
+            cont_caja.querySelector('canvas').remove();
+            draw(info.largo, info.ancho, info.alto, info.color, cont_caja);
+            document.getElementById('popup_editar').style.display = 'none';
+            guardaLocalPaq();
+            muestraMensaje('Paquete actualizado', 'verde');
+        }
+        function delReparto(popup, id) {
+            delete paquetes[id];
+            id_paquete--;
+            popup.parentElement.remove();
+            guardaLocalPaq();
+            muestraMensaje('Paquete eliminado', 'amarillo');
+        }
+
+        // EDITAR ARRAY
+        function editArray(posicion, id) {
+            leeAltura();
+            document.getElementById('popup_edit_array').style.display = 'flex';
+            ed_nombre.focus();
+            ed_nombre.value = posicion.nombre;
+            ed_vehiculo.value = posicion.vehiculo;
+            ed_experiencia.value = parseInt(posicion.experiencia);
+            document.getElementById('btn_conf_array').onclick = function () {actualizaArray(ed_nombre.value, ed_vehiculo.value, ed_experiencia.value, id)}
+        }
+        function actualizaArray(nombre, vehiculo, experiencia, id) {
+            let nombre_val = validaTxt(nombre);
+            let vehiculo_val = validaTxt(vehiculo);
+            if (ed_experiencia.value >= 0 && ed_experiencia.value <= 40) {
+                let exp_val = ed_experiencia.value;
+                if (nombre_val && vehiculo_val) {
+                    let rep_edit = new Repartidor(nombre_val, vehiculo_val, exp_val);
+                    repartidores[id] = rep_edit;
+                    creaOption();
+                    creaTabla();
+                    // actualizaTodosPopup(rep_edit);
+                    guardaLocalRep();
+                    document.getElementById('popup_edit_array').style.display = 'none';
+                    muestraMensaje('Repartidor actualizado', 'verde');
+                } else {
+                    ed_nombre.focus();
+                    muestraMensaje('Dato no válido', 'rojo');
+                }
+            } else {
+                ed_experiencia.focus();
+                muestraMensaje('Dato no válido', 'rojo');
+            }
+        }
+        // function actualizaTodosPopup(rep_edit) {
+        //     const popups = document.querySelectorAll('.popup')
+        //     for (let i = 0; i < popups.length; i++) {
+        //         popups[i].innerHTML = '';
+        //         for (const key in rep_edit) {
+        //             if (!Object.hasOwn(rep_edit, key)) continue;
+        //                 const element = rep_edit[key];
+        //                 let parrafo = document.createElement('p')
+        //                 parrafo.innerHTML = key.toUpperCase() + ': ' + element;
+        //                 popups[i].append(parrafo);
+        //         }
+        //     }
+        // }
+        function delArray(id) {
+            repartidores.splice(id, 1);
+            creaOption();
+            creaTabla();
+            guardaLocalRep()
+            muestraMensaje('Repartidor eliminado', 'amarillo');
+        }
+        
+        // DIBUJAR
+        //el valor máximo para los 3 lados de la caja es 150
+        function draw(largo, ancho, alto, color, cont_caja) {
+            //Crear Canvas
+            const canvas = document.createElement("canvas");
+            canvas.width = 300;
+            canvas.height = 300;
+            const ctx = canvas.getContext("2d");
+            
+            // Ajustar escala profundidad
+            largo = largo / 3
+            ancho = ancho / 2
+            alto = alto / 2
+            
+            // Limpia
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Centrar
+            const x = (300 - (ancho + largo)) / 2
+            const y = (300 - (alto + largo)) / 2
+            ctx.translate(x, y)
+
+            //Dibujo
+            //color y opacidad
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.6;
+            //lineas de contorno
+            ctx.moveTo(0, 0)
+            ctx.lineTo(largo, largo)
+            ctx.lineTo(ancho + largo, largo)
+            ctx.lineTo(ancho, 0)
+            ctx.lineTo(0, 0)
+            ctx.lineTo(0, alto)
+            ctx.lineTo(largo, largo + alto)
+            ctx.lineTo(ancho + largo, largo + alto)
+            ctx.lineTo(ancho + largo, largo)
+            ctx.lineWidth = 2;
+            ctx.stroke()
+            //relleno de contorno
+            ctx.fill()
+            //rectángulo trasero
+            ctx.fillRect(0, 0, ancho, alto);
+            //desplazar el rectángulo
+            ctx.translate(largo, largo);
+            //rectángulo desplazdo
+            ctx.fillRect(0, 0, ancho, alto);
+
+            canvas.dataset.idC = id_paquete;
+
+            cont_caja.append(canvas)
+        }
+
+        // STORAGE
+        function guardaLocalRep() {
+            let respaldo = JSON.stringify(repartidores);
+            localStorage.setItem('repartidores', respaldo);
+        }
+        function recuperaLocalRep() {
+            let respaldo = localStorage.getItem('repartidores');
+            let repartidores_respaldo = JSON.parse(respaldo);
+            if (repartidores_respaldo && repartidores_respaldo.length > 0) {
+                repartidores.splice(0);
+                repartidores.push(...repartidores_respaldo);
+                for (let i = 0; i < repartidores.length; i++) {
+                    let rep = repartidores[i];
+                    creaOption();
+                }
+                creaTabla();
+            }
+        }
+        function guardaLocalPaq() {
+            let respaldo = JSON.stringify(paquetes);
+            localStorage.setItem('paquetes', respaldo);
+        }
+        function recuperaLocalPaq() {
+            let respaldo = localStorage.getItem('paquetes');
+            let paquetes_respaldo = JSON.parse(respaldo);
+            for (const key in paquetes_respaldo) {
+                if (!Object.hasOwn(paquetes_respaldo, key)) continue;
+                const reparto = paquetes_respaldo[key];
+                let info_rep = reparto.repartidor;
+                dibujaPaquete(info_rep, reparto);
+            }
+        }
+
+        // MENSAJES
+        let mensaje = document.getElementById('mensajes')
+        function muestraMensaje(texto, clase) {
+            mensaje.textContent = texto.toUpperCase();
+            mensaje.className = clase + ' animacion';
+            mensaje.style.left = '2rem';
+            setTimeout(escondeMensaje, 3000);
+        }
+        function escondeMensaje() {
+            mensaje.style.left = '-20rem';
+            mensaje.classList.remove('animacion')
+        }
+        
+        // ASIGNACIONES
+        document.getElementById('btn_rep').onclick = creaRepartidor;
+        document.getElementById('btn_paq').onclick = creaPaquete;
+        document.getElementById('btn_del_storage').onclick = function () {
+            localStorage.clear();
+            muestraMensaje('Datos eliminados', 'amarillo');
+        }
+        // INICIO
+        in_nombre.focus();
+        recuperaLocalRep();
+        recuperaLocalPaq();
+
+    </script>
+</body>
+</html>
